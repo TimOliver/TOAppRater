@@ -1,11 +1,9 @@
 # TOAppRater
 
-<p align="center"><img src="https://raw.github.com/TimOliver/TOAppRater/master/screenshot.jpg" alt="TOAppRater" width="800" style="margin:0 auto" /></p>
+<p align="center"><img src="https://raw.github.com/TimOliver/TOAppRater/main/screenshot.jpg" alt="TOAppRater" width="800" style="margin:0 auto" /></p>
 
 [![CI](https://github.com/TimOliver/TOAppRater/workflows/CI/badge.svg)](https://github.com/TimOliver/TOAppRater/actions?query=workflow%3ACI)
-[![Version](https://img.shields.io/cocoapods/v/TOAppRater.svg?style=flat)](http://cocoadocs.org/docsets/TOAppRater)
-[![GitHub license](https://img.shields.io/badge/license-MIT-blue.svg)](https://raw.githubusercontent.com/TimOliver/TORoundedTableView/master/LICENSE)
-[![Platform](https://img.shields.io/cocoapods/p/TOAppRater.svg?style=flat)](http://cocoadocs.org/docsets/TOAppRater)
+[![GitHub license](https://img.shields.io/badge/license-MIT-blue.svg)](https://raw.githubusercontent.com/TimOliver/TOAppRater/main/LICENSE)
 [![PayPal](https://img.shields.io/badge/paypal-donate-blue.svg)](https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=M4RKULAVKV7K8)
 [![Twitch](https://img.shields.io/badge/twitch-timXD-6441a5.svg)](http://twitch.tv/timXD)
 
@@ -19,10 +17,80 @@ Following on from that, this library is my own implementation following the same
 * Asynchronously checks the iTunes Search API every 24 hours for review updates.
 * Uses `NSLocale` to determine which App Store region to pull the number of ratings from.
 * A single convenience method call to quickly move the user to the App Store page for your app.
-* Optionally, also provides the iOS 10.3 store API for prompting users for reviews the official way.
+* Optionally, also wraps the system review prompt for asking users for reviews the official way.
+
+## Installation
+
+### Swift Package Manager
+In Xcode, choose **File > Add Package Dependencies…** and enter:
+
+```
+https://github.com/TimOliver/TOAppRater.git
+```
+
+Or add it to your `Package.swift`:
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/TimOliver/TOAppRater.git", branch: "main")
+]
+```
+
+To pin a version instead, use `from:` with the latest release.
+
+Then import it with `import TOAppRater` in Swift, or `@import TOAppRater;` in Objective-C.
+
+### Manually
+Copy the `TOAppRater` folder into your project, including the localizations in `TOAppRater/Resources`.
+
+## Usage
+
+Set your App Store ID when the app launches, and check for updated ratings whenever it returns to the foreground. A check is only made once every 24 hours.
+
+```objc
+- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
+{
+    [TOAppRater setAppID:@"493845493"];
+    [TOAppRater checkForUpdates];
+    return YES;
+}
+
+- (void)applicationWillEnterForeground:(UIApplication *)application
+{
+    [TOAppRater checkForUpdates];
+}
+```
+
+Show the localized ratings message somewhere suitable, such as your settings screen, and refresh it when `TOAppRaterDidUpdateNotification` is posted.
+
+```objc
+cell.detailTextLabel.text = [TOAppRater localizedUsersRatedString];
+```
+
+When the user taps it, send them to the App Store to write a review, or present the App Store page inside your app.
+
+```objc
+[TOAppRater rateApp];
+
+// Or
+[self presentViewController:[TOAppRater productViewController] animated:YES completion:nil];
+```
+
+To ask with the system review prompt, call `promptForRating` at a natural break in your app. It is shown in the active window scene, and no more than once every 24 hours.
+
+```objc
+[TOAppRater promptForRating];
+```
+
+In Swift, the class is named `AppRater`:
+
+```swift
+AppRater.setAppID("493845493")
+AppRater.checkForUpdates()
+```
 
 ## Technical Requirements
-iOS 9.0 or above.
+iOS 15.0 or above.
 
 ## License
 TOAppRater is licensed under the MIT License, please see the LICENSE file.
