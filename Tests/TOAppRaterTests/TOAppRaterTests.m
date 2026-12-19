@@ -177,6 +177,42 @@ extern NSString * const kTOAppRaterLastPromptedSettingsKey;
     XCTAssertFalse([TOAppRater timeIntervalHasPassedForKey:kTOAppRaterLastUpdatedSettingsKey timeInterval:oneDay]);
 }
 
+- (void)testTimeIntervalCheckKeepsFullTimestampPrecision
+{
+    // At current Unix timestamps, 32-bit floats can only represent every 128th second.
+    // Pick a stored time 60 seconds below one of those steps, so a float rounds it up by 60 seconds.
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSTimeInterval storedTime = ((floor(now / 128.0) - 100.0) * 128.0) - 60.0;
+    [self.defaults setDouble:storedTime forKey:kTOAppRaterLastUpdatedSettingsKey];
+
+    // The interval elapsed five seconds ago.
+    NSTimeInterval interval = (now - storedTime) - 5.0;
+    XCTAssertTrue([TOAppRater timeIntervalHasPassedForKey:kTOAppRaterLastUpdatedSettingsKey timeInterval:interval]);
+}
+
+- (void)testTimestampsStoredAsFloatsByOlderVersionsAreStillRead
+{
+    NSTimeInterval oneDay = 24.0 * 60.0 * 60.0;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+
+    [self.defaults setFloat:now - (oneDay * 2.0) forKey:kTOAppRaterLastUpdatedSettingsKey];
+    XCTAssertTrue([TOAppRater timeIntervalHasPassedForKey:kTOAppRaterLastUpdatedSettingsKey timeInterval:oneDay]);
+
+    [self.defaults setFloat:now forKey:kTOAppRaterLastUpdatedSettingsKey];
+    XCTAssertFalse([TOAppRater timeIntervalHasPassedForKey:kTOAppRaterLastUpdatedSettingsKey timeInterval:oneDay]);
+}
+
+- (void)testRecordedUpdateTimeIsPrecise
+{
+    NSTimeInterval before = [[NSDate date] timeIntervalSince1970];
+    [self updateWithJSON:@"{ \"results\": [{ \"userRatingCountForCurrentVersion\": 5 }] }"];
+    NSTimeInterval after = [[NSDate date] timeIntervalSince1970];
+
+    NSTimeInterval recorded = [self.defaults doubleForKey:kTOAppRaterLastUpdatedSettingsKey];
+    XCTAssertGreaterThanOrEqual(recorded, floor(before));
+    XCTAssertLessThanOrEqual(recorded, ceil(after));
+}
+
 #pragma mark - Review Prompt
 
 - (void)testPromptWithoutActiveSceneDoesNotRecordAttempt

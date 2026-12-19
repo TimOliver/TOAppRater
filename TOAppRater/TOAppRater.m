@@ -30,10 +30,10 @@ NSString * const kTOAppRaterLastUpdatedSettingsKey     = @"TOAppRater.LastUpdate
 NSString * const kTOAppRaterLastPromptedSettingsKey    = @"TOAppRater.LastPromptedDate";
 
 /** The amount of time between each query to the App Store to refresh the ratings count. */
-NSTimeInterval const kTOAppRaterAppStoreQueryTimeInterval = (24.0f * 60.0f * 60.0f);
+NSTimeInterval const kTOAppRaterAppStoreQueryTimeInterval = (24.0 * 60.0 * 60.0);
 
 /** The amount of time between each prompt to the user to submit an in-app review. */
-NSTimeInterval const kTOAppRaterReviewPromptTimeInterval = (24.0f * 60.0f * 60.0f);
+NSTimeInterval const kTOAppRaterReviewPromptTimeInterval = (24.0 * 60.0 * 60.0);
 
 /** The App Store API call to retrieve the number of reviews. */
 NSString * const kTOAppRaterSearchAPIURL = @"https://itunes.apple.com/lookup?id={APPID}&country={COUNTRY}";
@@ -60,8 +60,8 @@ static NSString *_localizedMessage = nil; /* Cached copy of the localized messag
 {
     // Get the current time, and compare it to the stored time offset by the interval
     NSTimeInterval currentTime = [[NSDate date] timeIntervalSince1970];
-    NSTimeInterval previousUpdateTime = [[NSUserDefaults standardUserDefaults] floatForKey:settingsKey];
-    return (currentTime >= (previousUpdateTime + timeInterval) - FLT_EPSILON);
+    NSTimeInterval previousUpdateTime = [[NSUserDefaults standardUserDefaults] doubleForKey:settingsKey];
+    return (currentTime >= previousUpdateTime + timeInterval);
 }
 
 + (NSURL *)searchAPIURL
@@ -114,7 +114,7 @@ static NSString *_localizedMessage = nil; /* Cached copy of the localized messag
         NSTimeInterval currentTime = [[NSDate date] timeIntervalSince1970];
         NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
         [defaults setInteger:numberOfRatings.integerValue forKey:kTOAppRaterNumberOfRatingsSettingsKey];
-        [defaults setFloat:currentTime forKey:kTOAppRaterLastUpdatedSettingsKey];
+        [defaults setDouble:currentTime forKey:kTOAppRaterLastUpdatedSettingsKey];
 
         // Broadcast that there was an update
         [[NSNotificationCenter defaultCenter] postNotificationName:TOAppRaterDidUpdateNotification object:nil];
@@ -244,8 +244,8 @@ static NSString *_localizedMessage = nil; /* Cached copy of the localized messag
     [SKStoreReviewController requestReviewInScene:windowScene];
 
     // Save the current time so we can compare to that one next time.
-    [[NSUserDefaults standardUserDefaults] setFloat:[[NSDate date] timeIntervalSince1970]
-                                              forKey:kTOAppRaterLastPromptedSettingsKey];
+    [[NSUserDefaults standardUserDefaults] setDouble:[[NSDate date] timeIntervalSince1970]
+                                               forKey:kTOAppRaterLastPromptedSettingsKey];
 }
 
 + (NSBundle *)bundle
