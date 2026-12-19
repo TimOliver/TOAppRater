@@ -193,32 +193,30 @@ static NSString *_localizedMessage = nil; /* Cached copy of the localized messag
 
 + (void)rateApp
 {
-#if TARGET_IPHONE_SIMULATOR
+#if TARGET_OS_SIMULATOR
     NSLog(@"TOAppRater: Cannot open App Store on iOS Simulator");
     return;
 #else
     NSString *rateURLString = [kTOAppRaterReviewURL stringByReplacingOccurrencesOfString:@"{APPID}" withString:_appID];
     NSURL *rateURL = [NSURL URLWithString:rateURLString];
-    
-    UIApplication *application = [UIApplication sharedApplication];
-    if (@available(iOS 10.0, *)) {
-        [application openURL:rateURL options:@{} completionHandler:nil];
-    }
-    else {
-        #pragma GCC diagnostic push
-        #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-        [application openURL:rateURL];
-        #pragma GCC diagnostic pop
-    }
+    [[UIApplication sharedApplication] openURL:rateURL options:@{} completionHandler:nil];
 #endif
+}
+
++ (nullable UIWindowScene *)activeWindowScene
+{
+    // The review prompt is attached to a scene, so find the one the user is currently interacting with.
+    for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
+        if (scene.activationState == UISceneActivationStateForegroundActive &&
+            [scene isKindOfClass:[UIWindowScene class]]) {
+            return (UIWindowScene *)scene;
+        }
+    }
+    return nil;
 }
 
 + (void)promptForRating
 {
-    // Only allow on iOS 10.3 and above
-    if (@available(iOS 10.3, *)) { }
-    else { return; }
-
     // While this is the officially recommended way of asking for reviews by Apple,
     // certain users have given 1-star reviews because it prompted too often.
     // As such, we store the last time the prompt was attempted, and space it out
@@ -228,10 +226,14 @@ static NSString *_localizedMessage = nil; /* Cached copy of the localized messag
     if ([[self class] timeIntervalHasPassedForKey:kTOAppRaterLastPromptedSettingsKey
                                      timeInterval:kTOAppRaterReviewPromptTimeInterval] == NO) { return; }
 
-    // Perform the review prompt
-    if (@available(iOS 10.3, *)) {
-        [SKStoreReviewController requestReview];
-    }
+    // The prompt can only be shown in a foreground scene. If there isn't one,
+    // bail out without recording the attempt so it can be tried again later.
+    UIWindowScene *windowScene = [[self class] activeWindowScene];
+    if (windowScene == nil) { return; }
+
+    // Perform the review prompt. (This is deprecated on iOS 18 in favor of the Swift-only
+    // `AppStore.requestReview(in:)`, which Objective-C can't call.)
+    [SKStoreReviewController requestReviewInScene:windowScene];
 
     // Save the current time so we can compare to that one next time.
     [[NSUserDefaults standardUserDefaults] setFloat:[[NSDate date] timeIntervalSince1970]

@@ -73,7 +73,7 @@ NS_SWIFT_NAME(AppRater)
 + (SKStoreProductViewController *)productViewController;
 
 /**
- On iOS 10.3 and above, use the official system prompt to ask for a review.
+ Use the official system prompt to ask for a review, shown in the app's currently active window scene.
  
  The system controls the frequency that the prompt is displayed, and may not
  even show it at all depending on the users preferences. As such, it should not
