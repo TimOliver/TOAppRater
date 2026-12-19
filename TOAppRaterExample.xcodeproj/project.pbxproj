@@ -320,6 +320,7 @@
 				22A223731A406039002A394F /* zh-Hant */,
 			);
 			name = TOAppRaterLocalizable.strings;
+			path = Resources;
 			sourceTree = "<group>";
 		};
 		227A793C240A471900D9DE4A /* LaunchScreen.xib */ = {

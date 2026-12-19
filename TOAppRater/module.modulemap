@@ -1,0 +1,4 @@
+module TOAppRater {
+    header "TOAppRater.h"
+    export *
+}

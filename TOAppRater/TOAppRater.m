@@ -240,17 +240,12 @@ static NSString *_localizedMessage = nil; /* Cached copy of the localized messag
 
 + (NSBundle *)bundle
 {
-    // Depending on how this library was imported, we need to determine the resource bundle
-    // where its localizable strings are stored.
-    NSBundle *classBundle = [NSBundle bundleForClass:self.class];
-    NSURL *resourceBundleURL = [classBundle URLForResource:@"TOAppRaterBundle" withExtension:@"bundle"];
-    
-    // If we were able to determine the bundle URL, create a bundle off it
-    NSBundle *resourceBundle = nil;
-    if (resourceBundleURL) { resourceBundle = [[NSBundle alloc] initWithURL:resourceBundleURL]; }
-    else { resourceBundle = classBundle; }
-    
-    return resourceBundle;
+    // Locate the bundle containing the localized strings for however this library was integrated.
+#if SWIFT_PACKAGE
+    return SWIFTPM_MODULE_BUNDLE;
+#else
+    return [NSBundle bundleForClass:[TOAppRater class]];
+#endif
 }
 
 @end
