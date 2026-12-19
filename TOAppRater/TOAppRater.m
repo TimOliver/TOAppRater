@@ -77,9 +77,9 @@ static NSString *_localizedMessage = nil; /* Cached copy of the localized messag
 {
     // Attempt to parse the data into a readable dictionary
     NSError *error = nil;
-    NSDictionary *searchResults = [NSJSONSerialization JSONObjectWithData:data
-                                                                  options:0
-                                                                    error:&error];
+    id searchResults = [NSJSONSerialization JSONObjectWithData:data
+                                                       options:0
+                                                         error:&error];
     if (searchResults == nil || error != nil) {
         #ifdef DEBUG
         NSLog(@"TOAppRater: %@", error.localizedDescription);
@@ -87,9 +87,17 @@ static NSString *_localizedMessage = nil; /* Cached copy of the localized messag
         return;
     }
 
-    // Extract the number of ratings, or return out if the value wasn't found
-    NSDictionary *results = [searchResults[@"results"] firstObject];
-    NSNumber *numberOfRatings = results[@"userRatingCountForCurrentVersion"];
+    // Extract the number of ratings, checking the type of each level since
+    // the payload comes from the network and may not be in the shape we expect.
+    NSNumber *numberOfRatings = nil;
+    NSArray *results = [searchResults isKindOfClass:[NSDictionary class]] ? searchResults[@"results"] : nil;
+    NSDictionary *result = [results isKindOfClass:[NSArray class]] ? results.firstObject : nil;
+    if ([result isKindOfClass:[NSDictionary class]]) {
+        id value = result[@"userRatingCountForCurrentVersion"];
+        if ([value isKindOfClass:[NSNumber class]]) { numberOfRatings = value; }
+    }
+
+    // Return out if the value wasn't found
     if (numberOfRatings == nil) {
         #ifdef DEBUG
         NSLog(@"TOAppRater: Was unable to locate number of ratings in JSON payload. The response was malformed.");

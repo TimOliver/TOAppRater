@@ -117,6 +117,28 @@ extern NSString * const kTOAppRaterLastPromptedSettingsKey;
     XCTAssertEqual([self.defaults integerForKey:kTOAppRaterNumberOfRatingsSettingsKey], 123);
 }
 
+- (void)testUnexpectedJSONStructureDoesNotCrash
+{
+    [self.defaults setInteger:123 forKey:kTOAppRaterNumberOfRatingsSettingsKey];
+    NSArray<NSString *> *payloads = @[
+        @"[]",                                   // Top level array
+        @"{ \"results\": {} }",                   // Results isn't an array
+        @"{ \"results\": [\"iComics\"] }",        // Result isn't a dictionary
+        @"{ \"results\": [{ \"userRatingCountForCurrentVersion\": [] }] }", // Count isn't a number
+    ];
+    for (NSString *json in payloads) {
+        XCTAssertNoThrow([self updateWithJSON:json], @"%@", json);
+        XCTAssertEqual([self.defaults integerForKey:kTOAppRaterNumberOfRatingsSettingsKey], 123, @"%@", json);
+    }
+}
+
+- (void)testNullRatingsCountDoesNotCrash
+{
+    [self.defaults setInteger:123 forKey:kTOAppRaterNumberOfRatingsSettingsKey];
+    [self updateWithJSON:@"{ \"results\": [{ \"userRatingCountForCurrentVersion\": null }] }"];
+    XCTAssertEqual([self.defaults integerForKey:kTOAppRaterNumberOfRatingsSettingsKey], 123);
+}
+
 #pragma mark - Localized String
 
 - (void)testLocalizedStringIsNilBeforeFirstUpdate
