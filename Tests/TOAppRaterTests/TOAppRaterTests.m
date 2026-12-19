@@ -80,6 +80,14 @@ extern NSString * const kTOAppRaterLastPromptedSettingsKey;
     XCTAssertGreaterThan([query[@"country"] length], 0);
 }
 
+- (void)testAppIDIsCopied
+{
+    NSMutableString *appID = [NSMutableString stringWithString:@"12345"];
+    [TOAppRater setAppID:appID];
+    [appID appendString:@"678"];
+    XCTAssertEqualObjects([TOAppRater appID], @"12345");
+}
+
 - (void)testCheckForUpdatesWithoutAppIDThrows
 {
     [TOAppRater setAppID:(NSString * _Nonnull)nil];

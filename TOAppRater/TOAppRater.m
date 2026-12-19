@@ -51,7 +51,7 @@ static NSString *_localizedMessage = nil; /* Cached copy of the localized messag
 
 + (void)setAppID:(NSString *)appID
 {
-    _appID = appID;
+    _appID = [appID copy];
 }
 
 + (NSString *)appID { return _appID; }
