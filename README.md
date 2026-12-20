@@ -32,11 +32,9 @@ Or add it to your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/TimOliver/TOAppRater.git", branch: "main")
+    .package(url: "https://github.com/TimOliver/TOAppRater.git", from: "3.0.0")
 ]
 ```
-
-To pin a version instead, use `from:` with the latest release.
 
 Then import it with `import TOAppRater` in Swift, or `@import TOAppRater;` in Objective-C.
 
